@@ -1,0 +1,26 @@
+{
+  "Comment": "ETL Bronze -> Silver -> Gold",
+  "StartAt": "BronzeToSilver",
+  "States": {
+    "BronzeToSilver": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "glue-bronce-to-silver",
+        "Arguments": {
+          "--input_path.$": "States.Format('s3://{}/{}', $.bucket, $.key)",
+          "--output_path.$": "States.Format('s3://{}/silver/', $.bucket)"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "End": true
+    }
+  }
+}
